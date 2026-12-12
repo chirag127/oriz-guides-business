@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { extractFaq } from '@/lib/faq';
 import { findTerm } from '@/lib/glossary';
 import { linkTargets, resolveHref } from '@/lib/links';
-import { createSlugger } from '@/lib/mdx';
 import { pageCount, paginate } from '@/lib/paginate';
 import { getAllPosts } from '@/lib/posts';
 import { relatedPosts } from '@/lib/related';
@@ -58,13 +57,6 @@ describe('helpers', () => {
     expect(pageCount(25, 12)).toBe(3);
     expect(paginate([1, 2, 3], 2, 2).items).toEqual([3]);
     expect(() => paginate([1], 2, 12)).toThrow();
-  });
-
-  it('slugs headings like GitHub and numbers repeats', () => {
-    const slug = createSlugger();
-    expect(slug('1. How GST works in one page')).toBe('1-how-gst-works-in-one-page');
-    expect(slug('FAQ')).toBe('faq');
-    expect(slug('FAQ')).toBe('faq-1');
   });
 
   it('maps /blog/<slug>/ links to the right hub', () => {

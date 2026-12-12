@@ -1,0 +1,66 @@
+---
+import { paginate } from '../lib/paginate';
+import { type Post, postsInCategory, postsInSubcategory } from '../lib/posts';
+import { activeSubcategories } from '../lib/routes';
+import { categoryPath, PAGE_SIZE, subcategoryPath, withBase } from '../lib/site';
+import type { Category, Subcategory } from '../lib/taxonomy';
+import PostGrid from './PostGrid.astro';
+
+interface Props {
+  category: Category;
+  subcategory?: Subcategory;
+  page: number;
+}
+const { category, subcategory, page } = Astro.props;
+const posts: readonly Post[] = subcategory
+  ? postsInSubcategory(category.slug, subcategory.slug)
+  : postsInCategory(category.slug);
+const slice = paginate(posts, page, PAGE_SIZE);
+const href = (n: number) =>
+  withBase(subcategory ? subcategoryPath(category.slug, subcategory.slug, n) : categoryPath(category.slug, n));
+const subs = activeSubcategories(category);
+const pill =
+  'rounded-full border px-3 py-1 text-sm hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground';
+const pages = Array.from({ length: slice.pageCount }, (_, i) => i + 1);
+const pageLink = 'inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-muted';
+---
+
+<header>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+    {subcategory ? subcategory.title : category.title}
+    {page > 1 && <span class="text-muted-foreground"> · page {page}</span>}
+  </h1>
+  <p class="mt-2 max-w-3xl text-lg text-muted-foreground">
+    {subcategory ? `${category.title} guides on ${subcategory.title.toLowerCase()}.` : category.description}
+  </p>
+  <p class="mt-2 text-sm text-muted-foreground">{posts.length} {posts.length === 1 ? 'guide' : 'guides'}</p>
+</header>
+
+{
+  subs.length > 0 && (
+    <nav aria-label={`${category.title} topics`} class="mt-6 flex flex-wrap gap-2">
+      <a href={withBase(categoryPath(category.slug))} aria-current={!subcategory ? 'page' : undefined} class={pill}>All</a>
+      {subs.map((sub) => (
+        <a href={withBase(subcategoryPath(category.slug, sub.slug))} aria-current={subcategory?.slug === sub.slug ? 'page' : undefined} class={pill}>{sub.title}</a>
+      ))}
+    </nav>
+  )
+}
+
+<div class="mt-8"><PostGrid posts={slice.items} /></div>
+
+{
+  slice.pageCount > 1 && (
+    <nav aria-label="Pages" class="mt-8 flex flex-wrap items-center gap-2">
+      {page > 1 && <a class={pageLink} href={href(page - 1)} rel="prev">Newer</a>}
+      {pages.map((n) =>
+        n === page ? (
+          <span aria-current="page" class:list={[pageLink, 'bg-primary text-primary-foreground']}>{n}</span>
+        ) : (
+          <a class={pageLink} href={href(n)}>{n}</a>
+        ),
+      )}
+      {page < slice.pageCount && <a class={pageLink} href={href(page + 1)} rel="next">Older</a>}
+    </nav>
+  )
+}

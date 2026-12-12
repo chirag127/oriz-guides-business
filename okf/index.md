@@ -28,7 +28,7 @@ Posts keep flat URLs at `/blog/<slug>/`.
 
 - Posts: `content/<category>/<subcategory>/<slug>.mdx`.
 - Migration ledger: `migration.json` (every old item, with `migrated`, `merged` or `pending`).
-- The site shell (Next.js 16 static export) is built in a later stage in this same repo.
+- The site shell (Astro 7 static site) is built in this same repo.
 
 ## Categories (from the 16-hub taxonomy)
 

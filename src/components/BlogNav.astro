@@ -1,0 +1,47 @@
+---
+import { postsInCategory } from '../lib/posts';
+import { activeSubcategories } from '../lib/routes';
+import { BASE_PATH, categoryPath, subcategoryPath, withBase } from '../lib/site';
+import { CATEGORIES } from '../lib/taxonomy';
+
+const current = Astro.url.pathname;
+const groups = CATEGORIES.filter((c) => postsInCategory(c.slug).length > 0).map((category) => ({
+  category,
+  href: withBase(categoryPath(category.slug)),
+  subs: activeSubcategories(category).map((sub) => ({
+    title: sub.title,
+    href: withBase(subcategoryPath(category.slug, sub.slug)),
+  })),
+}));
+const link = 'block rounded-md px-2 py-1.5 text-sm hover:bg-muted';
+const on = 'bg-primary text-primary-foreground hover:bg-primary';
+---
+
+<nav aria-label="Business blog topics">
+  <ul class="mb-2 grid gap-0.5">
+    <li>
+      <a href={`${BASE_PATH}/`} aria-current={current === `${BASE_PATH}/` ? 'page' : undefined} class:list={[link, 'font-medium', current === `${BASE_PATH}/` && on]}>Business blog home</a>
+    </li>
+  </ul>
+  {
+    groups.map(({ category, href, subs }) => (
+      <details class="group mb-1" open={current.startsWith(href)}>
+        <summary class="cursor-pointer rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted">{category.title}</summary>
+        <ul class="mb-2 ml-2 grid gap-0.5 border-l pl-2">
+          <li>
+            <a href={href} aria-current={current === href ? 'page' : undefined} class:list={[link, current === href && on]}>All {category.title} guides</a>
+          </li>
+          {subs.map((sub) => (
+            <li>
+              <a href={sub.href} aria-current={current === sub.href ? 'page' : undefined} class:list={[link, current === sub.href && on]}>{sub.title}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+  <ul class="mt-2 grid gap-0.5 border-t pt-2">
+    <li><a href={`${BASE_PATH}/glossary/`} class:list={[link, current === `${BASE_PATH}/glossary/` && on]}>Glossary</a></li>
+    <li><a href="https://oriz.in/blog/" class={link}>All blog hubs</a></li>
+  </ul>
+</nav>

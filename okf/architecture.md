@@ -1,35 +1,34 @@
 ---
 type: Reference
-description: How the business blog site is built, served and deployed (Next.js 16 static export, Fumadocs plugins, kit shell, Worker).
-tags: [architecture, nextjs, fumadocs, cloudflare, pagefind]
+description: How the business blog site is built, served and deployed (Astro 7 static site, oriz-shell and oriz-design from oriz-kit, Worker).
+tags: [architecture, astro, cloudflare, oriz-kit]
 generated:
   by: claude
-  at: 2026-12-11
+  at: 2026-12-12
 ---
 
 # Site architecture
 
 ## Build
 
-- Next.js 16 App Router, `output: 'export'`, `basePath: '/blog/business'`, `trailingSlash: true`.
-- Posts are read from `content/**/*.mdx` at build time by `lib/posts.ts` (frontmatter checked with zod; unknown category or subcategory fails the build).
-- MDX is compiled on the server with `@mdx-js/mdx` 3 and Fumadocs core remark plugins: `remarkGfm`, `remarkHeading` (heading ids and TOC), `remarkMdxMermaid`, plus our `remarkGlossary` (first use of each term gets a native HTML popover). `fumadocs-mdx` is not used: its 16.1.1 release was inside pnpm's minimum release age on 2026-12-11 [VERIFIED].
-- One catch-all route `app/[...path]/page.tsx` serves flat post URLs `/blog/business/<slug>/`, category listings `/<category>/`, subcategory listings `/<category>/<sub>/`, and pages `/page/<n>/` (12 posts per page). Empty subcategories get no page.
-- `scripts/postbuild.ts` flattens RSC segment files; Pagefind indexes `out/` into `out/pagefind/`; `scripts/check-files.ts` fails above 19,000 files.
-- Links written as `/blog/<slug>/` are mapped at build time: local slugs to this hub, known slugs of other hubs (`lib/links.ts`) to `/blog/<hub>/<slug>/`. A unit test fails on any unknown link.
+- Astro 7, `output: 'static'`, `base: '/blog/business'`, `trailingSlash: 'always'`, `build.format: 'directory'`. Output goes to `dist/`.
+- Ported from Next.js 16 on 2026-12-12. All posts and URLs are unchanged.
+- Posts are read from `content/**/*.mdx` at build time by `src/lib/posts.ts` (frontmatter checked with zod; unknown category or subcategory fails the build). `src/content.config.ts` registers the same files as an Astro collection with the frontmatter slug as the entry id, so Astro renders the MDX.
+- Remark plugins (in `astro.config.mjs`): `remarkBlogLinks` maps `/blog/<slug>/` links, `remarkMermaid` turns mermaid fences into `<Mermaid>`, `remarkGlossary` wraps the first use of each term in `<GlossaryTerm>`.
+- One catch-all route `src/pages/[...path].astro` serves flat post URLs `/blog/business/<slug>/`, category listings `/<category>/`, subcategory listings `/<category>/<sub>/`, and pages `/page/<n>/` (12 posts per page). Empty subcategories get no page.
+- `scripts/check-files.ts` fails above 19,000 files in `dist/`.
+- Links written as `/blog/<slug>/` are mapped at build time: local slugs to this hub, known slugs of other hubs (`src/lib/links.ts`) to `/blog/<hub>/<slug>/`. A unit test fails on any unknown link.
 
 ## Page parts
 
-- Kit shell from `@chirag127/layout` 0.2.1 (vendored tarball): non-sticky header with oriz.in sections and the settings gear (`https://oriz.in/settings/`), left sidebar with this hub's categories and subcategories, footer, Ctrl+K Pagefind search.
-- The sidebar is the kit's collapsible one: a 56 px rail that peeks a 256 px overlay on hover or focus without moving the main column. No local CSS for it. Delete `.next` before a build after a kit upgrade, or stale CSS can stay.
-- The search label ("Search guides") stays on one line with ellipsis truncation from layout 0.2.1.
-- No AI features run on this site. The TL;DR comes from frontmatter, written at authoring time.
-- Post page: breadcrumbs, TL;DR from frontmatter, in-content TOC (below 1280px), right "On this page" TOC (Fumadocs headless `AnchorProvider`, from 1280px), MDX body, sources, related posts (tag and taxonomy score, no AI), ad slot.
-- JSON-LD from `@chirag127/seo`: Article, BreadcrumbList and FAQPage (only from the visible FAQ section).
+- Look copied from oriz-finance: full width, left sidebar of categories, rounded auto-fit card grid, 18px reading text, shared header with the round O mark and "Oriz Business", header not sticky on desktop.
+- Shell from `@chirag127/oriz-shell` (BaseLayout, Header, Footer) and tokens from `@chirag127/oriz-design`, both linked with `file:../oriz-kit/packages/...`.
+- Post page: breadcrumbs, TL;DR from frontmatter, in-content TOC (below 1280px), right "On this page" TOC with scroll highlight (from 1280px), MDX body, sources, related posts (tag and taxonomy score, no AI).
+- JSON-LD built in `src/lib/jsonld.ts`: WebSite, Article, BreadcrumbList (from the shell) and FAQPage (only from the visible FAQ section).
 - Charts are server-rendered HTML bars (no chart JS). Mermaid loads lazily near the viewport.
-- Ads: `AdsProvider` with `autoAds={false}`, so AdSense loads only for a visible `AdSlot`. Posts with `sensitive: true` render no slot, so no ads load there.
+- Removed in the port: Pagefind search, ads and consent banner (they came from the old Next.js kit packages). Re-add through oriz-shell when it offers them.
 
 ## Hosting
 
-- `wrangler.jsonc`: assets-only Worker `oriz-blog-business`, `assets.base_path` `/blog/business`, `not_found_handling` `404-page`, no `main`, no `run_worker_first`, `workers_dev` on. oriz.in routes are added by the Finalize stage.
-- `.github/workflows/ci.yml` runs typecheck, lint, test, build, budget (300 KB gzip). `deploy.yml` deploys on main with repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- `wrangler.jsonc`: assets-only Worker `oriz-blog-business`, directory `./dist`, `assets.base_path` `/blog/business`, `not_found_handling` `404-page`, no `main`, `workers_dev` on. oriz.in routes are added by the Finalize stage.
+- `.github/workflows/ci.yml` runs typecheck, lint, test, build with npm (`legacy-peer-deps`). `deploy.yml` deploys on main with repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The `file:` links need the oriz-kit checkout beside this repo, so CI must check out oriz-kit too before it can pass [LIKELY].

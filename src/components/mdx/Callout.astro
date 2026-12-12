@@ -1,0 +1,28 @@
+---
+import { InfoIcon, LightbulbIcon, TriangleAlertIcon } from 'lucide-react';
+
+interface Props {
+  type?: 'info' | 'warning' | 'tip';
+  title?: string;
+}
+const { type = 'info', title } = Astro.props;
+const styles = {
+  info: { Icon: InfoIcon, cls: 'border-sky-500/40 bg-sky-500/5' },
+  warning: { Icon: TriangleAlertIcon, cls: 'border-amber-500/50 bg-amber-500/5' },
+  tip: { Icon: LightbulbIcon, cls: 'border-emerald-500/40 bg-emerald-500/5' },
+} as const;
+const style = styles[type] ?? styles.info;
+const Icon = style.Icon;
+---
+
+<aside class:list={['my-6 rounded-lg border border-l-4 p-4', style.cls]}>
+  {
+    title && (
+      <p class="not-prose mb-2 flex items-center gap-2 font-semibold">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {title}
+      </p>
+    )
+  }
+  <div class="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0"><slot /></div>
+</aside>

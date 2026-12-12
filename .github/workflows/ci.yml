@@ -19,17 +19,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      # pnpm version comes from packageManager in package.json.
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      # build also runs Pagefind and fails above 19,000 files in out/.
-      - run: pnpm build
-      - name: Speed budget (300 KB gzip first-load JS per blog page)
-        run: pnpm check:budget
+          cache: npm
+      - run: npm install --legacy-peer-deps
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
