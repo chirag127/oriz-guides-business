@@ -1,5 +1,6 @@
 ---
 import { ArrowRightIcon } from 'lucide-react';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card';
 import PostGrid from '../components/PostGrid.astro';
 import BlogLayout from '../layouts/BlogLayout.astro';
 import { webSiteJsonLd } from '../lib/jsonld';
@@ -43,14 +44,16 @@ const categories = CATEGORIES.map((category) => ({ category, count: postsInCateg
       {
         categories.map(({ category, count }) => (
           <li>
-            <a href={withBase(categoryPath(category.slug))} class="group flex h-full flex-col rounded-lg border bg-card p-4 hover:bg-muted">
-              <span class="flex items-center justify-between text-lg font-semibold">
-                {category.title}
-                <ArrowRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              </span>
-              <span class="mt-1 text-sm text-muted-foreground">{category.description}</span>
-              <span class="mt-3 text-sm text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</span>
-            </a>
+            <Card size="sm" className="group relative h-full hover:bg-muted">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between text-lg font-semibold">
+                  <a href={withBase(categoryPath(category.slug))} class="after:absolute after:inset-0">{category.title}</a>
+                  <ArrowRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                </CardTitle>
+                <CardDescription>{category.description}</CardDescription>
+              </CardHeader>
+              <CardFooter className="text-muted-foreground">{count} {count === 1 ? 'guide' : 'guides'}</CardFooter>
+            </Card>
           </li>
         ))
       }

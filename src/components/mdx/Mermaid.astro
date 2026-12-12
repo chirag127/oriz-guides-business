@@ -1,13 +1,15 @@
 ---
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card';
+
 interface Props {
   chart: string;
 }
 const { chart } = Astro.props;
 ---
 
-<div class="mermaid-block not-prose my-6 overflow-x-auto rounded-lg border bg-card p-4" data-chart={chart}>
-  <pre class="text-xs whitespace-pre-wrap text-muted-foreground">{chart}</pre>
-</div>
+<Card size="sm" className="mermaid-block not-prose my-6 overflow-x-auto" data-chart={chart}>
+  <CardContent><pre class="text-xs whitespace-pre-wrap text-muted-foreground">{chart}</pre></CardContent>
+</Card>
 
 <script>
   // The static HTML holds the diagram source. The mermaid library loads only when a diagram nears the viewport.

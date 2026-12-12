@@ -1,4 +1,5 @@
 ---
+import { Button } from '@chirag127/oriz-shell/ui/button';
 import { glossaryEntry } from '../../lib/glossary';
 import { BASE_PATH } from '../../lib/site';
 
@@ -13,11 +14,12 @@ const popoverId = `glossary-${id}`;
 {
   entry ? (
     <>
-      <button
+      <Button
         type="button"
-        popovertarget={popoverId}
-        class="cursor-help border-0 bg-transparent p-0 font-[inherit] text-inherit underline decoration-dotted decoration-muted-foreground underline-offset-4 hover:decoration-foreground"
-      ><slot /></button>
+        variant="link"
+        popoverTarget={popoverId}
+        className="not-prose h-auto cursor-help p-0 align-baseline font-[inherit] text-inherit underline decoration-dotted decoration-muted-foreground hover:decoration-foreground"
+      ><slot /></Button>
       <span
         id={popoverId}
         popover="auto"
@@ -25,7 +27,9 @@ const popoverId = `glossary-${id}`;
       >
         <span class="block font-semibold">{entry.term}</span>
         <span class="mt-1 block text-muted-foreground">{entry.definition}</span>
-        <a class="mt-2 inline-block underline underline-offset-4" href={`${BASE_PATH}/glossary/#${entry.id}`}>Full glossary</a>
+        <Button asChild variant="link" size="sm" className="mt-2 h-auto p-0">
+          <a href={`${BASE_PATH}/glossary/#${entry.id}`}>Full glossary</a>
+        </Button>
       </span>
     </>
   ) : (
